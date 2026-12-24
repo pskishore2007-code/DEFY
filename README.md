@@ -1,13 +1,23 @@
 # CampusCred
 
-CampusCred is an educational, student-focused microloan prototype for verified college students. It combines mock college verification, a test-token liquidity pool, Solidity loan lifecycle contracts, and a student/lender web interface.
+**A responsible DeFi micro-credit protocol for verified college students.**
 
-> **Testnet hackathon prototype. No real money is involved.** CampusCred uses a local Hardhat chain or EVM testnets and MockUSDC only. It is not production-ready and must not be used to handle real funds or make real lending decisions.
+[![Frontend](https://img.shields.io/badge/Frontend-Next.js%2014%20%7C%20TypeScript-059669?style=flat-square)](https://defy-app-six.vercel.app/)
+[![Backend](https://img.shields.io/badge/Backend-Express%20%7C%20Render-0f172a?style=flat-square)](https://campuscred-backend-7trc.onrender.com/api/health)
+[![Contracts](https://img.shields.io/badge/Contracts-Solidity%200.8.20%20%7C%20OpenZeppelin-334155?style=flat-square)](#smart-contract-architecture)
+[![Network](https://img.shields.io/badge/Network-Testnet%20Only%20(MockUSDC)-d97706?style=flat-square)](#security-and-privacy-principles)
+
+CampusCred pairs consent-based off-chain student verification with transparent, fixed-term testnet USDC loans—helping students cover urgent academic expenses while building a verifiable on-chain repayment record.
+
+> **Testnet Hackathon Prototype:** CampusCred uses a local Hardhat chain or EVM testnets and `MockUSDC` only. **No real money is involved**, and it must not be used with real funds or for production lending.
 
 ## Live Demo
 
-- **Frontend (Vercel):** https://defy-app-six.vercel.app/
-- **Backend API (Render):** https://campuscred-backend-7trc.onrender.com (Health check: `/api/health`)
+| Service | URL | Notes |
+|---|---|---|
+| **Web App (Vercel)** | https://defy-app-six.vercel.app/ | Student & Lender Dashboards, Verification, Loan Flow, Transaction Ledger |
+| **Backend API (Render)** | https://campuscred-backend-7trc.onrender.com | Off-chain consent, verification & risk-limit engine |
+| **API Health Check** | https://campuscred-backend-7trc.onrender.com/api/health | Returns `200 OK` JSON status *(free tier may take ~30s to wake from idle)* |
 
 ## Problem
 
@@ -71,7 +81,7 @@ stateDiagram-v2
   [*] --> REQUESTED: verified student requests within limit
   REQUESTED --> VERIFIED: verifier role
   VERIFIED --> APPROVED: approver role and pool liquidity check
-  APPROVED --> ACTIVE: approver disburses; 30-day clock starts
+  APPROVED --> ACTIVE: approver disburses and 30-day clock starts
   ACTIVE --> COMPLETED: full repayment
   ACTIVE --> OVERDUE: due date passes
   OVERDUE --> COMPLETED: repayment within grace period
@@ -254,15 +264,9 @@ cd ../backend && npm run typecheck
 
 These controls are appropriate for an educational prototype, not a substitute for a professional audit or production controls.
 
-## Team contributions
+## Judge Walkthrough & Evaluation
 
-Add the actual contributors and their work before presenting or publishing the project. Suggested format:
-
-| Team member | Contribution |
-|---|---|
-| Add name | Smart contracts and protocol tests |
-| Add name | Frontend and wallet integration |
-| Add name | API, demo flow, and deployment documentation |
+Judges can evaluate CampusCred either on the **live hosted demo** (https://defy-app-six.vercel.app/) using **Demo Wallet** or **MetaMask**, or locally against a Hardhat chain (`http://localhost:3000/demo`) to execute the full end-to-end on-chain lifecycle (liquidity deposit → student verification → loan disbursement → repayment & reputation boost → overdue/default restriction).
 
 ## Disclaimer
 
