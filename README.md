@@ -7,7 +7,7 @@
 [![Contracts](https://img.shields.io/badge/Contracts-Solidity%200.8.20%20%7C%20OpenZeppelin-334155?style=flat-square)](#smart-contract-architecture)
 [![Network](https://img.shields.io/badge/Network-Testnet%20Only%20(MockUSDC)-d97706?style=flat-square)](#security-and-privacy-principles)
 
-CampusCred pairs consent-based off-chain student verification with transparent, fixed-term testnet USDC loans—helping students cover urgent academic expenses while building a verifiable on-chain repayment record.
+CampusCred pairs consent-based off-chain student verification with transparent, fixed-term testnet USDC loans. Students can cover urgent academic expenses while building a verifiable on-chain repayment record.
 
 > **Testnet Hackathon Prototype:** CampusCred uses a local Hardhat chain or EVM testnets and `MockUSDC` only. **No real money is involved**, and it must not be used with real funds or for production lending.
 
@@ -263,10 +263,6 @@ cd ../backend && npm run typecheck
 - **Local demo boundary:** the judge runner requires an explicit development flag and verifies chain ID 31337 before sending local transactions.
 
 These controls are appropriate for an educational prototype, not a substitute for a professional audit or production controls.
-
-## Judge Walkthrough & Evaluation
-
-Judges can evaluate CampusCred either on the **live hosted demo** (https://defy-app-six.vercel.app/) using **Demo Wallet** or **MetaMask**, or locally against a Hardhat chain (`http://localhost:3000/demo`) to execute the full end-to-end on-chain lifecycle (liquidity deposit → student verification → loan disbursement → repayment & reputation boost → overdue/default restriction).
 
 ## Disclaimer
 
