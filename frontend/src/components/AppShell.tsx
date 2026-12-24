@@ -110,9 +110,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const currentTitle = ROUTE_TITLES[pathname] || "CampusCred";
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#080E10] text-slate-100 flex flex-col">
       {/* Subtle Testnet Prototype Strip */}
-      <div className="bg-[#0B111E] border-b border-slate-800/80 px-4 py-1.5 text-center text-[11px] text-slate-400 flex items-center justify-center gap-2">
+      <div className="bg-[#171b13] border-b border-amber-300/10 px-4 py-2 text-center text-[11px] text-slate-300 flex items-center justify-center gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300">
           <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
           Testnet Only
@@ -124,9 +124,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex flex-1">
         {/* Desktop Sidebar */}
-        <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-slate-800/70 bg-[#0A0F1A]">
-          <div className="flex h-16 items-center gap-3 px-5 border-b border-slate-800/70">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400/20 to-cyan-500/10 border border-emerald-500/35 text-emerald-400 font-bold text-xs tracking-tight">
+        <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-white/[0.06] bg-[#0a1113]">
+          <div className="flex h-[72px] items-center gap-3 px-5 border-b border-white/[0.06]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#b8f47b] text-[#142016] font-bold text-xs tracking-tight shadow-[0_4px_18px_-8px_rgba(184,244,123,.8)]">
               CC
             </div>
             <div>
@@ -150,16 +150,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       href={item.href}
                       className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all ${
                         active
-                          ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 shadow-sm"
-                          : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-100 border border-transparent"
+                          ? "bg-[#b8f47b]/[0.09] text-[#d0ffa4] border border-[#b8f47b]/[0.17] shadow-sm"
+                          : "text-slate-400 hover:bg-white/[0.045] hover:text-slate-100 border border-transparent"
                       }`}
                     >
                       {active && (
-                        <span className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-emerald-400" />
+                        <span className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-[#b8f47b]" />
                       )}
                       <Icon
                         className={`h-4 w-4 shrink-0 transition-colors ${
-                          active ? "text-emerald-400" : "text-slate-500 group-hover:text-slate-300"
+                          active ? "text-[#b8f47b]" : "text-slate-500 group-hover:text-slate-300"
                         }`}
                       />
                       <span>{item.label}</span>
@@ -243,7 +243,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Main Column */}
         <div className="flex flex-1 flex-col min-w-0">
           {/* Top Navbar */}
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-800/70 bg-[#070B14]/90 backdrop-blur-md px-4 sm:px-6 lg:px-8">
+          <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-4 border-b border-white/[0.06] bg-[#080E10]/90 backdrop-blur-xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setMobileOpen(true)}
@@ -351,7 +351,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
 
           {/* Page Content */}
-          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          <main className="flex-1 p-4 sm:p-6 lg:p-9 max-w-[1480px] w-full mx-auto">
             {children}
           </main>
         </div>

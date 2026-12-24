@@ -4,12 +4,33 @@
 
 :root {
   color-scheme: dark;
+  --cc-ink: #080e10;
+  --cc-panel: #0c1417;
+  --cc-line: rgba(226, 242, 235, 0.075);
+  --cc-lime: #b8f47b;
+}
+
+html {
+  background: var(--cc-ink);
+  scrollbar-color: #273735 var(--cc-ink);
 }
 
 body {
-  background-color: #070b14;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 74% -18%, rgba(66, 119, 91, 0.13), transparent 37%), var(--cc-ink);
   color: #f1f5f9;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  color: #101a12;
+  background: #b8f47b;
+}
+
+:focus-visible {
+  outline: 2px solid #b8f47b;
+  outline-offset: 3px;
 }
 
 .tabular-nums {
@@ -17,7 +38,7 @@ body {
 }
 
 input[type="range"] {
-  accent-color: #10b981;
+  accent-color: var(--cc-lime);
 }
 
 ::-webkit-scrollbar {
@@ -26,14 +47,14 @@ input[type="range"] {
 }
 
 ::-webkit-scrollbar-track {
-  background: #070b14;
+  background: var(--cc-ink);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #273735;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #3b514b;
 }
