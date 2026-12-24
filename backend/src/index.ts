@@ -32,6 +32,23 @@ app.use(
 
 app.use(express.json());
 
+app.get('/', (_req: Request, res: Response) => {
+  res.status(200).json({
+    status: 'ok',
+    service: 'campuscred-backend',
+    network: 'testnet',
+    endpoints: [
+      '/api/health',
+      '/api/pool/summary',
+      '/api/transactions',
+      '/api/students/register',
+      '/api/students/verify',
+      '/api/loans/eligibility',
+      '/api/loans/:walletAddress',
+    ],
+  });
+});
+
 app.get('/api/health', (_req: Request, res: Response) => {
   res.status(200).json({
     status: 'ok',
