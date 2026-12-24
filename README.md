@@ -4,6 +4,11 @@ CampusCred is an educational, student-focused microloan prototype for verified c
 
 > **Testnet hackathon prototype. No real money is involved.** CampusCred uses a local Hardhat chain or EVM testnets and MockUSDC only. It is not production-ready and must not be used to handle real funds or make real lending decisions.
 
+## Live Demo
+
+- **Frontend (Vercel):** https://defy-app-six.vercel.app/
+- **Backend API (Render):** https://campuscred-backend-7trc.onrender.com (Health check: `/api/health`)
+
 ## Problem
 
 Students can face urgent education and living costs while waiting for conventional support. Small, short-term credit can be difficult to access, and borrowers may not have a transparent way to demonstrate repayment history.
