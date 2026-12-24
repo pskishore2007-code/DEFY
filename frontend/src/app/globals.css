@@ -3,11 +3,12 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
-  --cc-ink: #080e10;
-  --cc-panel: #0c1417;
-  --cc-line: rgba(226, 242, 235, 0.075);
-  --cc-lime: #b8f47b;
+  color-scheme: light;
+  --cc-ink: #f4f7f3;
+  --cc-panel: #ffffff;
+  --cc-line: #e4ebe4;
+  --cc-lime: #b8e986;
+  --cc-forest: #183b2b;
 }
 
 html {
@@ -17,19 +18,19 @@ html {
 
 body {
   min-height: 100vh;
-  background: radial-gradient(ellipse at 74% -18%, rgba(66, 119, 91, 0.13), transparent 37%), var(--cc-ink);
-  color: #f1f5f9;
+  background: radial-gradient(ellipse at 75% -20%, rgba(181, 215, 176, 0.22), transparent 38%), var(--cc-ink);
+  color: #17241d;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  color: #101a12;
-  background: #b8f47b;
+  color: #102219;
+  background: #c8efa5;
 }
 
 :focus-visible {
-  outline: 2px solid #b8f47b;
+  outline: 2px solid #528a54;
   outline-offset: 3px;
 }
 
@@ -38,7 +39,7 @@ body {
 }
 
 input[type="range"] {
-  accent-color: var(--cc-lime);
+  accent-color: #4c8553;
 }
 
 ::-webkit-scrollbar {
@@ -57,4 +58,101 @@ input[type="range"] {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #3b514b;
+}
+
+/* Light fintech theme for the existing Tailwind screens. */
+body .text-white,
+body .text-slate-100,
+body .text-slate-200 {
+  color: #182820 !important;
+}
+
+body .text-slate-300 { color: #43554a !important; }
+body .text-slate-400 { color: #5d6e62 !important; }
+body .text-slate-500 { color: #718076 !important; }
+body .text-slate-600 { color: #87948b !important; }
+
+body [class*="bg-[#0"],
+body [class*="bg-[#1"] {
+  background-color: #ffffff !important;
+}
+
+body [class*="bg-gradient-to-br"] {
+  background-image: linear-gradient(132deg, #ffffff 0%, #f4f9f2 58%, #edf5ed 100%) !important;
+}
+
+body [class*="border-slate-800"],
+body [class*="border-slate-700"],
+body [class*="border-white/"] {
+  border-color: #e1e9e1 !important;
+}
+
+body [class*="bg-slate-950"],
+body [class*="bg-slate-900"],
+body [class*="bg-slate-800"] {
+  background-color: #f4f7f3 !important;
+}
+
+body [class*="hover:bg-slate-800"]:hover,
+body [class*="hover:bg-white/"]:hover {
+  background-color: #edf3ed !important;
+}
+
+body .text-emerald-400,
+body .text-emerald-300,
+body .text-cyan-400,
+body .text-cyan-300 {
+  color: #31744a !important;
+}
+
+body .text-emerald-200,
+body .text-cyan-200,
+body .text-cyan-100 {
+  color: #37684a !important;
+}
+
+body .text-amber-100,
+body .text-amber-200,
+body .text-amber-300 {
+  color: #805c1d !important;
+}
+
+body .text-rose-100,
+body .text-rose-200,
+body .text-rose-300 {
+  color: #9f3d49 !important;
+}
+
+body .bg-emerald-500,
+body .bg-emerald-400,
+body .bg-emerald-300 {
+  background-color: #315f42 !important;
+  color: #ffffff !important;
+}
+
+body [class*="hover:bg-emerald-"]:hover {
+  background-color: #244a33 !important;
+}
+
+body [class*="text-[#d0ffa4]"] {
+  color: #315f42 !important;
+}
+
+body [class*="from-emerald-"] {
+  --tw-gradient-from: #5d9e63 var(--tw-gradient-from-position) !important;
+}
+
+body [class*="to-cyan-"] {
+  --tw-gradient-to: #9acb77 var(--tw-gradient-to-position) !important;
+}
+
+body input,
+body select,
+body textarea {
+  color: #182820;
+}
+
+body input::placeholder,
+body textarea::placeholder {
+  color: #8a988d;
 }
