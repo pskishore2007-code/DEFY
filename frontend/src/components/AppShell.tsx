@@ -1,0 +1,361 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  ShieldCheck,
+  HandCoins,
+  CreditCard,
+  Landmark,
+  FlaskConical,
+  History,
+  Home,
+  Wallet,
+  Droplets,
+  Menu,
+  X,
+  LogOut,
+  CheckCircle2,
+  Copy,
+  Check,
+} from "lucide-react";
+import { useWallet } from "@/context/WalletContext";
+import { shortenAddress, formatUsdc } from "@/lib/contracts";
+
+const NAV_GROUPS = [
+  {
+    label: "Protocol",
+    items: [{ href: "/", label: "Overview", icon: Home }],
+  },
+  {
+    label: "Student Credit",
+    items: [
+      { href: "/student", label: "Student Hub", icon: LayoutDashboard },
+      { href: "/connect", label: "Student journey", icon: Wallet },
+      { href: "/verify", label: "Verify Identity", icon: ShieldCheck },
+      { href: "/consent", label: "Consent", icon: CheckCircle2 },
+      { href: "/loan/request", label: "Request Loan", icon: HandCoins },
+      { href: "/loan/status", label: "Approval Status", icon: CheckCircle2 },
+      { href: "/loan/repay", label: "Repay Loan", icon: CreditCard },
+      { href: "/reputation", label: "Reputation", icon: ShieldCheck },
+    ],
+  },
+  {
+    label: "Liquidity & Audit",
+    items: [
+      { href: "/lender", label: "Lender Pool", icon: Landmark },
+      { href: "/transactions", label: "Transactions", icon: History },
+      { href: "/demo", label: "Judge Demo", icon: FlaskConical },
+    ],
+  },
+];
+
+const ROUTE_TITLES: Record<string, string> = {
+  "/": "Protocol Overview",
+  "/student": "Student Hub",
+  "/connect": "Connect Wallet",
+  "/consent": "Student Consent",
+  "/verify": "Identity Verification",
+  "/loan/request": "Request Loan",
+  "/loan/status": "Approval Status",
+  "/loan/repay": "Loan Repayment",
+  "/lender": "Lender & Sponsor Pool",
+  "/transactions": "Transaction Ledger",
+  "/reputation": "Reputation & Limit",
+  "/demo": "Judge Demo",
+};
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [faucetBusy, setFaucetBusy] = useState(false);
+  const [faucetToast, setFaucetToast] = useState<string | null>(null);
+  const [copiedAddr, setCopiedAddr] = useState(false);
+
+  const {
+    address,
+    networkName,
+    isTestnet,
+    isConnected,
+    isConnecting,
+    isDemoMode,
+    usdcBalance,
+    connect,
+    disconnect,
+    switchToTestnet,
+    mintFaucet,
+    error,
+  } = useWallet();
+
+  const handleFaucet = async () => {
+    setFaucetBusy(true);
+    setFaucetToast(null);
+    const hash = await mintFaucet(1000);
+    setFaucetBusy(false);
+    if (hash) {
+      setFaucetToast("+1,000 MockUSDC");
+      setTimeout(() => setFaucetToast(null), 3500);
+    }
+  };
+
+  const handleCopyAddress = () => {
+    if (!address) return;
+    navigator.clipboard?.writeText(address);
+    setCopiedAddr(true);
+    setTimeout(() => setCopiedAddr(false), 1800);
+  };
+
+  const currentTitle = ROUTE_TITLES[pathname] || "CampusCred";
+
+  return (
+    <div className="min-h-screen bg-[#070B14] text-slate-100 flex flex-col">
+      {/* Subtle Testnet Prototype Strip */}
+      <div className="bg-[#0B111E] border-b border-slate-800/80 px-4 py-1.5 text-center text-[11px] text-slate-400 flex items-center justify-center gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+          Testnet Only
+        </span>
+        <span className="hidden sm:inline font-medium text-amber-200">
+          This is a testnet hackathon prototype. No real money is involved.
+        </span>
+      </div>
+
+      <div className="flex flex-1">
+        {/* Desktop Sidebar */}
+        <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-slate-800/70 bg-[#0A0F1A]">
+          <div className="flex h-16 items-center gap-3 px-5 border-b border-slate-800/70">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400/20 to-cyan-500/10 border border-emerald-500/35 text-emerald-400 font-bold text-xs tracking-tight">
+              CC
+            </div>
+            <div>
+              <div className="text-sm font-semibold tracking-tight text-white">CampusCred</div>
+              <div className="text-[11px] text-slate-400 font-medium">Student Micro-Credit</div>
+            </div>
+          </div>
+
+          <nav className="flex-1 space-y-5 px-3 py-5 overflow-y-auto">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.label} className="space-y-1">
+                <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+                  {group.label}
+                </div>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all ${
+                        active
+                          ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 shadow-sm"
+                          : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-100 border border-transparent"
+                      }`}
+                    >
+                      {active && (
+                        <span className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-emerald-400" />
+                      )}
+                      <Icon
+                        className={`h-4 w-4 shrink-0 transition-colors ${
+                          active ? "text-emerald-400" : "text-slate-500 group-hover:text-slate-300"
+                        }`}
+                      />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+
+          <div className="p-4 border-t border-slate-800/70">
+            <div className="rounded-lg border border-slate-800/80 bg-slate-900/50 p-3 space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-400">Environment</span>
+                <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-emerald-300 font-mono">
+                  {isDemoMode ? "DEMO" : "TESTNET"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
+                <span>Initial Cap</span>
+                <span className="text-slate-300 font-mono">500 USDC</span>
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
+                <span>Term / Grace</span>
+                <span className="text-slate-300 font-mono">30d / 7d</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        {/* Mobile Drawer */}
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <div
+              className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+              onClick={() => setMobileOpen(false)}
+            />
+            <div className="relative z-10 flex w-72 flex-col bg-[#0A0F1A] border-r border-slate-800">
+              <div className="flex h-16 items-center justify-between px-5 border-b border-slate-800">
+                <span className="font-semibold text-white">CampusCred</span>
+                <button
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800"
+                  aria-label="Close navigation"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <nav className="flex-1 space-y-5 px-3 py-5 overflow-y-auto">
+                {NAV_GROUPS.map((group) => (
+                  <div key={group.label} className="space-y-1">
+                    <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+                      {group.label}
+                    </div>
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const active = pathname === item.href;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setMobileOpen(false)}
+                          className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
+                            active
+                              ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
+                              : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-100"
+                          }`}
+                        >
+                          <Icon className="h-4 w-4" />
+                          <span>{item.label}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ))}
+              </nav>
+            </div>
+          </div>
+        )}
+
+        {/* Main Column */}
+        <div className="flex flex-1 flex-col min-w-0">
+          {/* Top Navbar */}
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-800/70 bg-[#070B14]/90 backdrop-blur-md px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setMobileOpen(true)}
+                className="lg:hidden rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white"
+                aria-label="Open navigation"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+              <span className="text-sm font-semibold text-slate-200 tracking-tight">
+                {currentTitle}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              {faucetToast && (
+                <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 text-xs font-medium text-emerald-300">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {faucetToast}
+                </span>
+              )}
+
+              <button
+                onClick={() => switchToTestnet()}
+                className={`hidden sm:inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                  isConnected && !isTestnet
+                    ? "border-rose-500/40 bg-rose-500/10 text-rose-300"
+                    : "border-slate-800 bg-slate-900/90 text-slate-300 hover:border-slate-700"
+                }`}
+                title="Switch to supported EVM Testnet"
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isConnected
+                      ? isTestnet
+                        ? "bg-emerald-400"
+                        : "bg-rose-400"
+                      : "bg-slate-500"
+                  }`}
+                />
+                {networkName}
+              </button>
+
+              {isConnected && (
+                <>
+                  <div className="hidden sm:flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs tabular-nums">
+                    <span className="text-slate-400">USDC</span>
+                    <span className="font-mono font-semibold text-white">
+                      {formatUsdc(usdcBalance)}
+                    </span>
+                  </div>
+                  <button
+                    onClick={handleFaucet}
+                    disabled={faucetBusy}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-2.5 py-1.5 text-xs font-medium text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-50 transition"
+                    title="Mint 1,000 testnet MockUSDC"
+                  >
+                    <Droplets className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">
+                      {faucetBusy ? "Minting..." : "Faucet"}
+                    </span>
+                  </button>
+                </>
+              )}
+
+              {isConnected ? (
+                <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900/90 pl-2.5 pr-1 py-1">
+                  <button
+                    onClick={handleCopyAddress}
+                    className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-200 hover:text-white transition"
+                    title="Copy wallet address"
+                  >
+                    {shortenAddress(address)}
+                    {copiedAddr ? (
+                      <Check className="h-3 w-3 text-emerald-400" />
+                    ) : (
+                      <Copy className="h-3 w-3 text-slate-500" />
+                    )}
+                  </button>
+                  <button
+                    onClick={disconnect}
+                    className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+                    title="Disconnect wallet"
+                    aria-label="Disconnect wallet"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={connect}
+                  disabled={isConnecting}
+                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-60 transition shadow-sm"
+                >
+                  <Wallet className="h-4 w-4" />
+                  {isConnecting ? "Connecting..." : "Connect MetaMask"}
+                </button>
+              )}
+            </div>
+          </header>
+
+          {error && (
+            <div className="mx-4 sm:mx-6 lg:mx-8 mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200 flex items-center justify-between gap-2">
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* Page Content */}
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+            {children}
+          </main>
+        </div>
+      </div>
+    </div>
+  );
+}

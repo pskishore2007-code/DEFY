@@ -1,0 +1,9 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Award, ShieldCheck } from "lucide-react";
+import { useWallet } from "@/context/WalletContext";
+import { getStudentLoan } from "@/lib/api";
+import { StudentLoanResponse } from "@/types";
+
+export default function ReputationPage(){const {address}=useWallet();const [data,setData]=useState<StudentLoanResponse|null>(null);const [loading,setLoading]=useState(true);useEffect(()=>{if(address)getStudentLoan(address).then(setData).finally(()=>setLoading(false));else setLoading(false)},[address]);const s=data?.student;return <div className="mx-auto max-w-3xl space-y-6 py-6"><div><p className="text-sm text-cyan-400">Your credit profile</p><h1 className="mt-2 text-3xl font-semibold text-white">Reputation & borrowing limit</h1><p className="mt-2 text-slate-400">Repayment history helps determine future testnet borrowing limits.</p></div>{loading?<div className="animate-pulse rounded-2xl bg-slate-800 p-12"/>:<div className="grid gap-5 md:grid-cols-2"><div className="rounded-2xl border border-slate-800 bg-[#0D1320] p-6"><Award className="h-6 w-6 text-emerald-300"/><p className="mt-5 text-sm text-slate-400">Reputation score</p><p className="mt-1 text-5xl font-semibold text-white">{s?.reputationScore??500}<span className="text-base text-slate-500"> / 1000</span></p><p className="mt-3 text-sm text-slate-400">{s?.completedLoans??0} successful repayments · {s?.defaultedLoans??0} defaults</p></div><div className="rounded-2xl border border-slate-800 bg-[#0D1320] p-6"><ShieldCheck className="h-6 w-6 text-cyan-300"/><p className="mt-5 text-sm text-slate-400">Current borrowing limit</p><p className="mt-1 text-4xl font-semibold text-white">{s?.borrowingLimit??500}<span className="ml-2 text-base text-slate-400">MockUSDC</span></p><p className="mt-3 text-sm text-slate-400">First-loan limit is capped at 500 MockUSDC. Defaults restrict new requests.</p></div></div>}</div>}
