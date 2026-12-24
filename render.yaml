@@ -12,3 +12,18 @@ services:
         value: production
       - key: CORS_ORIGIN
         sync: false
+
+  - type: web
+    name: campuscred-frontend
+    runtime: node
+    rootDir: frontend
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_CHAIN_ID
+        value: "11155111"
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
