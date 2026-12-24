@@ -32,39 +32,35 @@ const NAV_GROUPS = [
   {
     label: "Student Credit",
     items: [
-      { href: "/student", label: "Student Hub", icon: LayoutDashboard },
-      { href: "/connect", label: "Student journey", icon: Wallet },
-      { href: "/verify", label: "Verify Identity", icon: ShieldCheck },
-      { href: "/consent", label: "Consent", icon: CheckCircle2 },
+      { href: "/student", label: "Student Dashboard", icon: LayoutDashboard },
+      { href: "/verify", label: "Verification", icon: ShieldCheck },
       { href: "/loan/request", label: "Request Loan", icon: HandCoins },
-      { href: "/loan/status", label: "Approval Status", icon: CheckCircle2 },
       { href: "/loan/repay", label: "Repay Loan", icon: CreditCard },
-      { href: "/reputation", label: "Reputation", icon: ShieldCheck },
     ],
   },
   {
     label: "Liquidity & Audit",
     items: [
       { href: "/lender", label: "Lender Pool", icon: Landmark },
-      { href: "/transactions", label: "Transactions", icon: History },
-      { href: "/demo", label: "Judge Demo", icon: FlaskConical },
+      { href: "/transactions", label: "Transaction History", icon: History },
+      { href: "/demo", label: "Interactive Demo", icon: FlaskConical },
     ],
   },
 ];
 
 const ROUTE_TITLES: Record<string, string> = {
   "/": "Protocol Overview",
-  "/student": "Student Hub",
+  "/student": "Student Dashboard",
   "/connect": "Connect Wallet",
-  "/consent": "Student Consent",
-  "/verify": "Identity Verification",
+  "/consent": "Consent & Privacy",
+  "/verify": "Student Verification",
   "/loan/request": "Request Loan",
-  "/loan/status": "Approval Status",
+  "/loan/status": "Loan Status",
   "/loan/repay": "Loan Repayment",
   "/lender": "Lender & Sponsor Pool",
   "/transactions": "Transaction Ledger",
-  "/reputation": "Reputation & Limit",
-  "/demo": "Judge Demo",
+  "/reputation": "Credit Reputation",
+  "/demo": "Interactive Demo",
 };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -76,8 +72,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const {
     address,
+    chainId,
+    expectedChainId,
+    expectedNetworkName,
     networkName,
     isTestnet,
+    isWrongNetwork,
     isConnected,
     isConnecting,
     isDemoMode,
@@ -110,35 +110,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const currentTitle = ROUTE_TITLES[pathname] || "CampusCred";
 
   return (
-    <div className="min-h-screen bg-[#080E10] text-slate-100 flex flex-col">
-      {/* Subtle Testnet Prototype Strip */}
-      <div className="bg-[#171b13] border-b border-amber-300/10 px-4 py-2 text-center text-[11px] text-slate-300 flex items-center justify-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+      {/* Testnet Prototype Strip */}
+      <div className="bg-amber-50 border-b border-amber-200/80 px-4 py-2 text-center text-xs text-amber-900 flex items-center justify-center gap-2.5">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-300 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-amber-800">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
           Testnet Only
         </span>
-        <span className="hidden sm:inline font-medium text-amber-200">
-          This is a testnet hackathon prototype. No real money is involved.
+        <span className="hidden sm:inline font-medium text-amber-800">
+          Simulation environment using MockUSDC. No real funds or financial obligations are involved.
         </span>
       </div>
 
       <div className="flex flex-1">
         {/* Desktop Sidebar */}
-        <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-white/[0.06] bg-[#0a1113]">
-          <div className="flex h-[72px] items-center gap-3 px-5 border-b border-white/[0.06]">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#b8f47b] text-[#142016] font-bold text-xs tracking-tight shadow-[0_4px_18px_-8px_rgba(184,244,123,.8)]">
+        <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-slate-200 bg-white">
+          <div className="flex h-[72px] items-center gap-3 px-5 border-b border-slate-200">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white font-bold text-sm tracking-tight shadow-sm">
               CC
             </div>
             <div>
-              <div className="text-sm font-semibold tracking-tight text-white">CampusCred</div>
-              <div className="text-[11px] text-slate-400 font-medium">Student Micro-Credit</div>
+              <div className="text-base font-semibold tracking-tight text-slate-900">CampusCred</div>
+              <div className="text-xs text-slate-500 font-medium">Student Micro-Credit</div>
             </div>
           </div>
 
           <nav className="flex-1 space-y-5 px-3 py-5 overflow-y-auto">
             {NAV_GROUPS.map((group) => (
               <div key={group.label} className="space-y-1">
-                <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+                <div className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
                   {group.label}
                 </div>
                 {group.items.map((item) => {
@@ -150,16 +150,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       href={item.href}
                       className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all ${
                         active
-                          ? "bg-[#b8f47b]/[0.09] text-[#d0ffa4] border border-[#b8f47b]/[0.17] shadow-sm"
-                          : "text-slate-400 hover:bg-white/[0.045] hover:text-slate-100 border border-transparent"
+                          ? "bg-emerald-50 text-emerald-800 border border-emerald-200/80 shadow-sm"
+                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent"
                       }`}
                     >
                       {active && (
-                        <span className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-[#b8f47b]" />
+                        <span className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-emerald-600" />
                       )}
                       <Icon
                         className={`h-4 w-4 shrink-0 transition-colors ${
-                          active ? "text-[#b8f47b]" : "text-slate-500 group-hover:text-slate-300"
+                          active ? "text-emerald-600" : "text-slate-400 group-hover:text-slate-700"
                         }`}
                       />
                       <span>{item.label}</span>
@@ -170,21 +170,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          <div className="p-4 border-t border-slate-800/70">
-            <div className="rounded-lg border border-slate-800/80 bg-slate-900/50 p-3 space-y-2 text-xs">
+          <div className="p-4 border-t border-slate-200">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-slate-400">Environment</span>
-                <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-emerald-300 font-mono">
+                <span className="text-slate-500 font-medium">Environment</span>
+                <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-semibold tracking-wider text-emerald-800 font-mono">
                   {isDemoMode ? "DEMO" : "TESTNET"}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
-                <span>Initial Cap</span>
-                <span className="text-slate-300 font-mono">500 USDC</span>
+              <div className="flex items-center justify-between text-xs text-slate-500 tabular-nums">
+                <span>Initial Limit</span>
+                <span className="text-slate-800 font-mono font-semibold">500 USDC</span>
               </div>
-              <div className="flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
-                <span>Term / Grace</span>
-                <span className="text-slate-300 font-mono">30d / 7d</span>
+              <div className="flex items-center justify-between text-xs text-slate-500 tabular-nums">
+                <span>Term &amp; Grace</span>
+                <span className="text-slate-800 font-mono font-semibold">30d / 7d</span>
               </div>
             </div>
           </div>
@@ -243,16 +243,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Main Column */}
         <div className="flex flex-1 flex-col min-w-0">
           {/* Top Navbar */}
-          <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-4 border-b border-white/[0.06] bg-[#080E10]/90 backdrop-blur-xl px-4 sm:px-6 lg:px-8">
+          <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-4 border-b border-slate-200 bg-white/95 backdrop-blur-xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setMobileOpen(true)}
-                className="lg:hidden rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="lg:hidden rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                 aria-label="Open navigation"
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <span className="text-sm font-semibold text-slate-200 tracking-tight">
+              <span className="text-base font-semibold text-slate-900 tracking-tight">
                 {currentTitle}
               </span>
             </div>
@@ -266,21 +266,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               )}
 
               <button
-                onClick={() => switchToTestnet()}
+                onClick={() => switchToTestnet(expectedChainId)}
                 className={`hidden sm:inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
-                  isConnected && !isTestnet
-                    ? "border-rose-500/40 bg-rose-500/10 text-rose-300"
-                    : "border-slate-800 bg-slate-900/90 text-slate-300 hover:border-slate-700"
+                  isConnected && (!isTestnet || isWrongNetwork)
+                    ? "border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300"
                 }`}
-                title="Switch to supported EVM Testnet"
+                title={`Expected: ${expectedNetworkName} (Chain ID ${expectedChainId})${chainId ? ` · Current: Chain ID ${chainId}` : ""}`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
                     isConnected
-                      ? isTestnet
-                        ? "bg-emerald-400"
-                        : "bg-rose-400"
-                      : "bg-slate-500"
+                      ? isTestnet && !isWrongNetwork
+                        ? "bg-emerald-500"
+                        : "bg-rose-500"
+                      : "bg-slate-400"
                   }`}
                 />
                 {networkName}
@@ -335,7 +335,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <button
                   onClick={connect}
                   disabled={isConnecting}
-                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-60 transition shadow-sm"
+                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60 transition shadow-sm"
                 >
                   <Wallet className="h-4 w-4" />
                   {isConnecting ? "Connecting..." : "Connect MetaMask"}
@@ -345,13 +345,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </header>
 
           {error && (
-            <div className="mx-4 sm:mx-6 lg:mx-8 mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200 flex items-center justify-between gap-2">
-              <span>{error}</span>
+            <div className="mx-4 sm:mx-6 lg:mx-8 mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+              <span className="font-medium">{error}</span>
+              {isWrongNetwork && (
+                <button
+                  onClick={() => switchToTestnet(expectedChainId)}
+                  className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 transition shrink-0"
+                >
+                  Switch to {expectedNetworkName}
+                </button>
+              )}
             </div>
           )}
 
           {/* Page Content */}
-          <main className="flex-1 p-4 sm:p-6 lg:p-9 max-w-[1480px] w-full mx-auto">
+          <main className="flex-1 px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6 max-w-[1480px] w-full mx-auto">
             {children}
           </main>
         </div>

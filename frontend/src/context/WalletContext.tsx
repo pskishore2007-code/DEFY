@@ -13,6 +13,8 @@ import {
 } from "@/lib/contracts";
 
 interface Eip1193Provider {
+  isMetaMask?: boolean;
+  providers?: Eip1193Provider[];
   request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
   on?: (event: string, listener: (...args: unknown[]) => void) => void;
   removeListener?: (event: string, listener: (...args: unknown[]) => void) => void;
@@ -27,8 +29,11 @@ declare global {
 interface WalletContextValue {
   address: string | null;
   chainId: number | null;
+  expectedChainId: number;
+  expectedNetworkName: string;
   networkName: string;
   isTestnet: boolean;
+  isWrongNetwork: boolean;
   isConnected: boolean;
   isConnecting: boolean;
   isDemoMode: boolean;
@@ -50,6 +55,43 @@ const WalletContext = createContext<WalletContextValue | undefined>(undefined);
 
 const DEMO_WALLET_ADDRESS = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8";
 
+function getMetaMaskProvider(): Eip1193Provider | null {
+  if (typeof window === "undefined" || !window.ethereum) return null;
+  const eth = window.ethereum;
+  if (Array.isArray(eth.providers) && eth.providers.length > 0) {
+    const mm = eth.providers.find((p) => p.isMetaMask);
+    return mm ?? eth.providers[0];
+  }
+  return eth;
+}
+
+function getExpectedNetworkLabel(targetChainId: number): string {
+  return SUPPORTED_TESTNETS[targetChainId]?.name ?? `Chain ID ${targetChainId}`;
+}
+
+function formatWrongNetworkMessage(currentChainId: number, expectedChainId: number): string {
+  const currentName = SUPPORTED_TESTNETS[currentChainId]?.name ?? `Chain ID ${currentChainId}`;
+  const expectedName = getExpectedNetworkLabel(expectedChainId);
+  return `Wrong network: MetaMask is connected to ${currentName} (Chain ID ${currentChainId}), but CampusCred expects ${expectedName} (Chain ID ${expectedChainId}). Switch networks to continue.`;
+}
+
+function parseMetaMaskConnectError(err: unknown): string {
+  const e = err as { code?: number | string; message?: string; info?: { error?: { code?: number } } };
+  const code = e?.code ?? e?.info?.error?.code;
+
+  if (code === 4001 || code === "ACTION_REJECTED") {
+    return "Connection rejected in MetaMask. Click Connect MetaMask and approve the account request.";
+  }
+  if (code === -32002) {
+    return "MetaMask is locked or already has a pending connection prompt. Open the MetaMask extension to unlock and approve.";
+  }
+  const msg = e?.message || "";
+  if (/locked|unlock/i.test(msg)) {
+    return "MetaMask appears to be locked. Unlock the MetaMask extension and click Connect MetaMask again.";
+  }
+  return msg || "Failed to connect to MetaMask.";
+}
+
 export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [address, setAddress] = useState<string | null>(null);
   const [chainId, setChainId] = useState<number | null>(null);
@@ -60,25 +102,27 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [hasMetaMask, setHasMetaMask] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const expectedChainId = DEFAULT_CHAIN_ID;
+  const expectedNetworkName = getExpectedNetworkLabel(expectedChainId);
   const isConnected = Boolean(address);
   const networkInfo = chainId ? SUPPORTED_TESTNETS[chainId] : undefined;
   const isTestnet = Boolean(networkInfo);
+  const isWrongNetwork = isConnected && !isDemoMode && chainId !== null && chainId !== expectedChainId;
   const networkName = networkInfo
-    ? networkInfo.shortName
+    ? `${networkInfo.shortName} (${networkInfo.chainId})`
     : chainId
-      ? `Unsupported (${chainId})`
+      ? `Chain ${chainId}`
       : isDemoMode
-        ? "Sepolia (Demo)"
+        ? `${SUPPORTED_TESTNETS[expectedChainId]?.shortName ?? "Testnet"} (Demo)`
         : "Not Connected";
 
   const refreshBalances = useCallback(async () => {
-    if (!address) return;
-    if (isDemoMode || !window.ethereum) {
-      return;
-    }
+    if (!address || isDemoMode) return;
+    const eth = getMetaMaskProvider();
+    if (!eth) return;
 
     try {
-      const provider = new ethers.BrowserProvider(window.ethereum);
+      const provider = new ethers.BrowserProvider(eth);
       const nativeBal = await provider.getBalance(address);
       setEthBalance(Number(ethers.formatEther(nativeBal)).toFixed(4));
 
@@ -93,28 +137,35 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   }, [address, isDemoMode]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    setHasMetaMask(Boolean(window.ethereum));
-
-    const eth = window.ethereum;
+    const eth = getMetaMaskProvider();
+    setHasMetaMask(Boolean(eth && (eth.isMetaMask !== false)));
     if (!eth) return;
 
     const handleAccountsChanged = (accounts: unknown) => {
       const list = Array.isArray(accounts) ? (accounts as string[]) : [];
       if (list.length === 0) {
         setAddress(null);
+        setChainId(null);
         setIsDemoMode(false);
         setUsdcBalance(0);
         setEthBalance("0.0000");
+        setError("MetaMask was locked or disconnected. Click Connect MetaMask to reconnect.");
       } else {
         setAddress(ethers.getAddress(list[0]));
         setIsDemoMode(false);
+        setError(null);
       }
     };
 
     const handleChainChanged = (hexChainId: unknown) => {
       if (typeof hexChainId === "string") {
-        setChainId(parseInt(hexChainId, 16));
+        const nextChainId = parseInt(hexChainId, 16);
+        setChainId(nextChainId);
+        if (nextChainId !== expectedChainId) {
+          setError(formatWrongNetworkMessage(nextChainId, expectedChainId));
+        } else {
+          setError(null);
+        }
       }
     };
 
@@ -125,7 +176,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       eth.removeListener?.("accountsChanged", handleAccountsChanged);
       eth.removeListener?.("chainChanged", handleChainChanged);
     };
-  }, []);
+  }, [expectedChainId]);
 
   useEffect(() => {
     if (address && !isDemoMode) {
@@ -135,45 +186,52 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
   const connect = useCallback(async () => {
     setError(null);
-    if (typeof window === "undefined" || !window.ethereum) {
-      // Fallback gracefully to demo wallet if MetaMask is not installed
-      setAddress(DEMO_WALLET_ADDRESS);
-      setChainId(DEFAULT_CHAIN_ID);
-      setIsDemoMode(true);
-      setUsdcBalance(1250);
-      setEthBalance("0.4200");
-      setError("MetaMask not detected — connected in interactive Demo Wallet mode.");
+    const eth = getMetaMaskProvider();
+
+    if (!eth) {
+      setHasMetaMask(false);
+      setError(
+        "MetaMask is not installed or not detected in this browser. Install the MetaMask extension to connect your wallet, or click Use Demo Wallet."
+      );
       return;
     }
 
+    setHasMetaMask(true);
     setIsConnecting(true);
     try {
-      const provider = new ethers.BrowserProvider(window.ethereum);
-      const accounts = (await provider.send("eth_requestAccounts", [])) as string[];
+      const accounts = (await eth.request({ method: "eth_requestAccounts" })) as string[];
       if (!accounts || accounts.length === 0) {
-        throw new Error("No MetaMask accounts authorized.");
+        setError("MetaMask is locked or no account was selected. Unlock MetaMask and try again.");
+        return;
       }
-      const network = await provider.getNetwork();
-      setAddress(ethers.getAddress(accounts[0]));
-      setChainId(Number(network.chainId));
+
+      const hexChainId = (await eth.request({ method: "eth_chainId" })) as string;
+      const connectedChainId = parseInt(hexChainId, 16);
+      const checksumAddress = ethers.getAddress(accounts[0]);
+
+      setAddress(checksumAddress);
+      setChainId(connectedChainId);
       setIsDemoMode(false);
       if (!isDeployedAddress(CONTRACT_ADDRESSES.mockUsdc)) setUsdcBalance(0);
+
+      if (connectedChainId !== expectedChainId) {
+        setError(formatWrongNetworkMessage(connectedChainId, expectedChainId));
+      }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to connect MetaMask.";
-      setError(msg);
+      setError(parseMetaMaskConnectError(err));
     } finally {
       setIsConnecting(false);
     }
-  }, []);
+  }, [expectedChainId]);
 
   const connectDemo = useCallback(() => {
     setError(null);
     setAddress(DEMO_WALLET_ADDRESS);
-    setChainId(DEFAULT_CHAIN_ID);
+    setChainId(expectedChainId);
     setIsDemoMode(true);
     setUsdcBalance(1250);
     setEthBalance("0.4200");
-  }, []);
+  }, [expectedChainId]);
 
   const disconnect = useCallback(() => {
     setAddress(null);
@@ -184,47 +242,57 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     setError(null);
   }, []);
 
-  const switchToTestnet = useCallback(async (targetChainId = DEFAULT_CHAIN_ID) => {
-    const net = SUPPORTED_TESTNETS[targetChainId];
-    if (!net) return;
-    if (isDemoMode || !window.ethereum) {
-      setChainId(targetChainId);
-      return;
-    }
+  const switchToTestnet = useCallback(
+    async (targetChainId = expectedChainId) => {
+      const net = SUPPORTED_TESTNETS[targetChainId];
+      if (!net) return;
+      const eth = getMetaMaskProvider();
+      if (isDemoMode || !eth) {
+        setChainId(targetChainId);
+        return;
+      }
 
-    try {
-      await window.ethereum.request({
-        method: "wallet_switchEthereumChain",
-        params: [{ chainId: net.chainIdHex }],
-      });
-      setChainId(targetChainId);
-    } catch (err: unknown) {
-      const code = (err as { code?: number })?.code;
-      if (code === 4902) {
-        await window.ethereum.request({
-          method: "wallet_addEthereumChain",
-          params: [
-            {
-              chainId: net.chainIdHex,
-              chainName: net.name,
-              rpcUrls: [net.rpcUrl],
-              nativeCurrency: net.nativeCurrency,
-              blockExplorerUrls: net.explorerUrl ? [net.explorerUrl] : undefined,
-            },
-          ],
+      setError(null);
+      try {
+        await eth.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: net.chainIdHex }],
         });
         setChainId(targetChainId);
-      } else {
-        setError("Could not switch network in MetaMask.");
+      } catch (err: unknown) {
+        const code = (err as { code?: number })?.code;
+        if (code === 4902) {
+          try {
+            await eth.request({
+              method: "wallet_addEthereumChain",
+              params: [
+                {
+                  chainId: net.chainIdHex,
+                  chainName: net.name,
+                  rpcUrls: [net.rpcUrl],
+                  nativeCurrency: net.nativeCurrency,
+                  blockExplorerUrls: net.explorerUrl ? [net.explorerUrl] : undefined,
+                },
+              ],
+            });
+            setChainId(targetChainId);
+          } catch (addErr) {
+            setError(parseMetaMaskConnectError(addErr));
+          }
+        } else {
+          setError(parseMetaMaskConnectError(err));
+        }
       }
-    }
-  }, [isDemoMode]);
+    },
+    [isDemoMode, expectedChainId]
+  );
 
   const getSigner = useCallback(async (): Promise<ethers.Signer | null> => {
-    if (isDemoMode || typeof window === "undefined" || !window.ethereum) {
+    const eth = getMetaMaskProvider();
+    if (isDemoMode || !eth) {
       return null;
     }
-    const provider = new ethers.BrowserProvider(window.ethereum);
+    const provider = new ethers.BrowserProvider(eth);
     return provider.getSigner();
   }, [isDemoMode]);
 
@@ -236,7 +304,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         return null;
       }
 
-      if (!isDemoMode && window.ethereum && isDeployedAddress(CONTRACT_ADDRESSES.mockUsdc)) {
+      const eth = getMetaMaskProvider();
+      if (!isDemoMode && eth && isDeployedAddress(CONTRACT_ADDRESSES.mockUsdc)) {
         try {
           const signer = await getSigner();
           if (!signer) throw new Error("No signer available");
@@ -252,7 +321,6 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      // Demo fallback
       setUsdcBalance((prev) => Number((prev + amount).toFixed(2)));
       return `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join("")}`;
     },
@@ -268,8 +336,11 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       value={{
         address,
         chainId,
+        expectedChainId,
+        expectedNetworkName,
         networkName,
         isTestnet,
+        isWrongNetwork,
         isConnected,
         isConnecting,
         isDemoMode,

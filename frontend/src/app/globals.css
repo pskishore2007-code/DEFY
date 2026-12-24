@@ -12,16 +12,32 @@
 }
 
 html {
-  background: var(--cc-ink);
-  scrollbar-color: #273735 var(--cc-ink);
+  background: #f8fafc;
+  font-size: 16px;
+  font-family: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  scrollbar-color: #cbd5e1 #f8fafc;
 }
 
 body {
   min-height: 100vh;
-  background: radial-gradient(ellipse at 75% -20%, rgba(181, 215, 176, 0.22), transparent 38%), var(--cc-ink);
-  color: #17241d;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.025em;
+}
+
+/* Ensure minimum legible label size across all screens */
+.text-\[10px\],
+.text-\[11px\] {
+  font-size: 0.75rem !important;
+  line-height: 1.125rem !important;
 }
 
 ::selection {
@@ -60,17 +76,28 @@ input[type="range"] {
   background: #3b514b;
 }
 
-/* Light fintech theme for the existing Tailwind screens. */
+/* Light fintech theme for legacy dark-classed subpages. */
 body .text-white,
 body .text-slate-100,
 body .text-slate-200 {
-  color: #182820 !important;
+  color: #0f172a !important;
 }
 
-body .text-slate-300 { color: #43554a !important; }
-body .text-slate-400 { color: #5d6e62 !important; }
-body .text-slate-500 { color: #718076 !important; }
-body .text-slate-600 { color: #87948b !important; }
+body .text-slate-300 { color: #334155 !important; }
+body .text-slate-400 { color: #475569 !important; }
+body .text-slate-500 { color: #64748b !important; }
+body .text-slate-600 { color: #64748b !important; }
+
+body .bg-emerald-600,
+body .bg-emerald-600 *,
+body .bg-emerald-700,
+body .bg-emerald-700 *,
+body .bg-slate-900.text-white,
+body .bg-emerald-500,
+body .bg-emerald-400,
+body .bg-emerald-300 {
+  color: #ffffff !important;
+}
 
 body [class*="bg-[#0"],
 body [class*="bg-[#1"] {
